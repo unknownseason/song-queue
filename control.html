@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ผู้ควบคุมคิวเพลง</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Noto+Serif+Thai:wght@500;600&display=swap">
+<style>
+:root {
+  --bg: #d3f1f5;
+  --surface: rgba(255, 255, 255, .58);
+  --surface-2: rgba(255, 255, 255, .78);
+  --line: rgba(35, 110, 130, .20);
+  --fg: #17454f;
+  --muted: #356776;
+  --accent: #7ADDF2;
+  --accent-ink: #0b3640;
+  --accent-text: #17728a;
+  --mist: #B8E8EE;
+  --lagoon: #7ADDF2;
+  --pink: #F2C7DB;
+  --lily: #CBB7F5;
+  --mint: #BFE8C8;
+  --good: #3fbf82;
+  --danger: #a8325a;
+  --cover: linear-gradient(150deg, #B8E8EE, #CBB7F5 60%, #F2C7DB);
+  --glow-a: rgba(242, 199, 219, .80);
+  --glow-b: rgba(203, 183, 245, .65);
+  --glow-c: rgba(191, 232, 200, .75);
+  --glow-d: rgba(122, 221, 242, .55);
+  --font: "IBM Plex Sans Thai", "Noto Sans Thai", system-ui, sans-serif;
+  --display: "Noto Serif Thai", "DM Serif Display", Georgia, serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+  --bg: #0a2230;
+  --surface: rgba(184, 232, 238, .08);
+  --surface-2: rgba(184, 232, 238, .16);
+  --line: rgba(184, 232, 238, .22);
+  --fg: #e8f8fb;
+  --muted: #a3cbd4;
+  --accent: #7ADDF2;
+  --accent-ink: #06303a;
+  --accent-text: #7ADDF2;
+  --good: #6fe0a6;
+  --danger: #ffa3c0;
+  --cover: linear-gradient(150deg, #14485a, #2c2f66 60%, #4a2f5c);
+  --glow-a: rgba(242, 199, 219, .14);
+  --glow-b: rgba(203, 183, 245, .18);
+  --glow-c: rgba(191, 232, 200, .12);
+  --glow-d: rgba(122, 221, 242, .14);
+  color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0a2230;
+  --surface: rgba(184, 232, 238, .08);
+  --surface-2: rgba(184, 232, 238, .16);
+  --line: rgba(184, 232, 238, .22);
+  --fg: #e8f8fb;
+  --muted: #a3cbd4;
+  --accent: #7ADDF2;
+  --accent-ink: #06303a;
+  --accent-text: #7ADDF2;
+  --good: #6fe0a6;
+  --danger: #ffa3c0;
+  --cover: linear-gradient(150deg, #14485a, #2c2f66 60%, #4a2f5c);
+  --glow-a: rgba(242, 199, 219, .14);
+  --glow-b: rgba(203, 183, 245, .18);
+  --glow-c: rgba(191, 232, 200, .12);
+  --glow-d: rgba(122, 221, 242, .14);
+  color-scheme: dark;
+}
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font);
+  font-size: 15px; line-height: 1.5;
+  padding-block: 24px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 520px; margin: 0 auto; display: grid; gap: 22px; }
+.wrap > * { min-width: 0; }
+h1 { margin: 0; font-size: 26px; font-weight: 600; }
+.lead { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.label { font-size: 13px; color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
+.online { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 3px rgba(61, 220, 132, .18); }
+
+.banner { background: var(--surface); border: 1px solid var(--danger); color: var(--fg); border-radius: 12px; padding: 14px; }
+.banner b { color: var(--danger); }
+
+.now { margin-top: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 12px; }
+.now-top { display: flex; gap: 12px; align-items: center; }
+.now-text { min-width: 0; flex: 1; }
+.song-title { font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.song-meta { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.track { height: 5px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.fill { height: 100%; width: 0; background: var(--accent); border-radius: 3px; transition: width 1s linear; }
+.time { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.time .state { color: var(--accent); }
+.idle { color: var(--muted); padding: 8px 2px; }
+
+.thumb { flex: none; display: grid; place-items: center; border-radius: 8px; color: rgba(255,255,255,.6); background: var(--surface-2); overflow: hidden; }
+.thumb svg { width: 40%; height: 40%; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb.lg { width: 96px; height: 54px; }
+.thumb.sm { width: 48px; height: 36px; }
+.thumb.res { width: 88px; height: 50px; }
+
+.btn { font: inherit; cursor: pointer; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--fg); padding: 8px 14px; }
+.btn:hover { background: var(--surface-2); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+.btn.primary:hover { background: #8adaff; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.small { padding: 4px 12px; font-size: 13px; white-space: nowrap; }
+.btn:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.queue, .results { list-style: none; margin: 8px 0 0; padding: 0; display: grid; }
+.item { display: grid; grid-template-columns: 22px 48px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--surface-2); }
+.item:first-child, .res:first-child { border-top: 0; }
+.idx { color: var(--muted); font-size: 13px; text-align: center; font-variant-numeric: tabular-nums; }
+.item .song-title, .res .song-title { font-size: 14px; -webkit-line-clamp: 1; }
+.item .song-meta, .res .song-meta { font-size: 12px; }
+.mine-tag { font-size: 11px; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0 7px; margin-left: 6px; white-space: nowrap; }
+.empty { color: var(--muted); padding: 14px 0; font-size: 14px; }
+
+.res { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--surface-2); }
+
+form { display: grid; gap: 10px; margin-top: 8px; }
+.field { display: grid; gap: 4px; }
+.field label { font-size: 13px; color: var(--muted); }
+input[type="text"] { font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; min-width: 0; }
+input::placeholder { color: #5f729f; }
+.search-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.hint { font-size: 13px; color: var(--muted); min-height: 20px; }
+.hint.warn { color: var(--danger); }
+
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); max-width: calc(100% - 32px); background: var(--surface-2); border: 1px solid var(--line); color: var(--fg); padding: 10px 16px; border-radius: 10px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.toast.show { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .fill, .toast { transition: none; } }
+
+/* Pastel water-lily theme */
+body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 10% 6%, var(--glow-b) 0, transparent 38%),
+    radial-gradient(circle at 94% 20%, var(--glow-a) 0, transparent 34%),
+    radial-gradient(circle at 84% 94%, var(--glow-c) 0, transparent 40%),
+    radial-gradient(circle at 6% 80%, var(--glow-d) 0, transparent 36%);
+  background-attachment: fixed;
+}
+h1, .cover h2, .info .t { font-family: var(--display); font-weight: 600; letter-spacing: 0; }
+h1 { font-size: 32px; line-height: 1.25; }
+.now, .join {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 10px 32px rgba(40, 120, 140, .14);
+}
+.fill { background: linear-gradient(90deg, var(--lagoon), var(--lily), var(--pink)); }
+.time .state { color: var(--accent-text); }
+.dot { background: var(--good); box-shadow: 0 0 0 3px rgba(63, 191, 130, .25); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.btn.primary:hover { background: var(--accent); filter: brightness(1.07); }
+.btn:hover { background: var(--surface-2); }
+.mine-tag { color: var(--accent-text); border-color: var(--accent-text); }
+input[type="text"] { background: var(--surface-2); border-color: var(--line); }
+input::placeholder { color: var(--muted); opacity: .75; }
+.thumb { color: var(--accent-text); background: var(--surface-2); }
+.toast { background: var(--fg); color: var(--bg); border-color: transparent; }
+.cover { background: var(--cover); }
+.cover h2 { color: var(--fg); }
+.cover p { color: var(--muted); }
+.cover .btn { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.btn.ghost { background: var(--surface); color: var(--fg); border-color: var(--line); }
+</style>
+<style>
+.gate-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 12px;
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 10px 32px rgba(40, 120, 140, .14); }
+.big { font: inherit; font-size: 18px; font-weight: 600; cursor: pointer; width: 100%; padding: 16px; border-radius: 14px;
+  border: 0; background: var(--accent); color: var(--accent-ink); }
+.big:disabled { opacity: .45; cursor: not-allowed; }
+.big.armed { background: var(--pink); color: #5a1030; }
+.big:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; }
+.top-actions { display: flex; justify-content: flex-end; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>ผู้ควบคุม</h1>
+    <p class="lead">ใส่รหัสเพื่อข้ามเพลงบนจอใหญ่ หน้านี้ไม่เล่นเสียง</p>
+  </header>
+
+  <div class="banner" id="setup" hidden>
+    <b>ยังไม่ได้ตั้งค่า</b> เปิดไฟล์ <code>config.js</code> แล้วใส่ค่า Supabase ตามขั้นตอนใน README
+  </div>
+
+  <section id="gate" hidden aria-labelledby="gate-h">
+    <form class="gate-card" id="gate-form" autocomplete="off">
+      <div class="field">
+        <label for="f-pin" id="gate-h">รหัสผู้ควบคุม</label>
+        <input type="password" id="f-pin" maxlength="64" autocomplete="off">
+      </div>
+      <button class="btn primary" id="f-enter" type="submit">เข้าสู่หน้าควบคุม</button>
+      <div class="hint" id="gate-hint" aria-live="polite"></div>
+    </form>
+  </section>
+
+  <div id="panel" hidden style="display:contents">
+    <section aria-labelledby="now-h">
+      <div class="row"><span class="label" id="now-h">กำลังเล่นบนจอใหญ่</span></div>
+      <div class="now" id="now"></div>
+    </section>
+
+    <button class="big" id="skip" type="button" disabled>ข้ามเพลงนี้</button>
+
+    <section aria-labelledby="q-h">
+      <div class="row">
+        <span class="label" id="q-h">คิวถัดไป</span>
+        <span class="label" id="q-count"></span>
+      </div>
+      <ol class="queue" id="queue"></ol>
+    </section>
+
+    <div class="top-actions"><button class="btn small" id="logout" type="button">ออกจากโหมดผู้ควบคุม</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script>
+(function () {
+  var C = window.APP_CONFIG || {};
+  var NOTE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 3v11.3A3.5 3.5 0 1 0 11 17.5V7.6l8-1.8v6.5a3.5 3.5 0 1 0 2 3.2V3z"/></svg>';
+  var $ = function (id) { return document.getElementById(id); };
+  function isSet(v) { return v && String(v).indexOf("YOUR-") < 0; }
+  if (!isSet(C.SUPABASE_URL) || !isSet(C.SUPABASE_ANON_KEY)) { $("setup").hidden = false; return; }
+
+  var sb = supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY);
+  var pin = null, playing = null, queue = [], timersOn = false;
+
+  function fmt(s) { return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function thumbEl(url, cls) {
+    var d = el("div", "thumb " + cls);
+    if (url) { var i = new Image(); i.alt = ""; i.loading = "lazy"; i.src = url; i.onerror = function () { i.remove(); d.innerHTML = NOTE; }; d.appendChild(i); }
+    else { d.innerHTML = NOTE; }
+    return d;
+  }
+  var toastTimer;
+  function toast(msg) {
+    var t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2400);
+  }
+  function store(v) { try { if (v) sessionStorage.setItem("sq_pin", v); else sessionStorage.removeItem("sq_pin"); } catch (e) {} }
+  function stored() { try { return sessionStorage.getItem("sq_pin"); } catch (e) { return null; } }
+
+  /* ---------- เข้า/ออกโหมดผู้ควบคุม ---------- */
+  function showGate(msg) {
+    pin = null; store(null);
+    $("panel").hidden = true; $("gate").hidden = false;
+    var h = $("gate-hint"); h.textContent = msg || ""; h.className = "hint" + (msg ? " warn" : "");
+    $("f-pin").value = ""; $("f-enter").disabled = false;
+  }
+  function showPanel() {
+    $("gate").hidden = true; $("panel").hidden = false;
+    refresh();
+    if (!timersOn) { timersOn = true; setInterval(tick, 1000); setInterval(refresh, 30000); }
+  }
+  async function verify(p) {
+    var r = await sb.rpc("check_pin", { pin: p });
+    if (r.error) return "error";
+    return r.data === true ? "ok" : "bad";
+  }
+
+  $("gate-form").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var p = $("f-pin").value;
+    if (!p) { var h = $("gate-hint"); h.textContent = "ใส่รหัสก่อนกดเข้าสู่หน้าควบคุม"; h.className = "hint warn"; return; }
+    $("f-enter").disabled = true;
+    $("gate-hint").textContent = "กำลังตรวจรหัส..."; $("gate-hint").className = "hint";
+    var v = await verify(p);
+    if (v === "ok") { pin = p; store(p); showPanel(); }
+    else if (v === "bad") { showGate("รหัสไม่ถูกต้อง หรือยังไม่ได้ตั้งรหัสผู้ควบคุมในฐานข้อมูล"); }
+    else { showGate("เชื่อมต่อฐานข้อมูลไม่ได้ ตรวจว่ารันไฟล์ supabase-controller.sql แล้ว"); }
+  });
+  $("logout").addEventListener("click", function () { showGate(""); });
+
+  /* ---------- คิว ---------- */
+  function elapsed() {
+    if (!playing || !playing.started_at) return 0;
+    return Math.max(0, Math.min(playing.duration, Math.floor((Date.now() - Date.parse(playing.started_at)) / 1000)));
+  }
+  async function refresh() {
+    var r = await sb.from("songs").select("*").in("status", ["queued", "playing"]).order("created_at", { ascending: true });
+    if (r.error) { toast("โหลดคิวไม่สำเร็จ"); return; }
+    playing = r.data.find(function (s) { return s.status === "playing"; }) || null;
+    queue = r.data.filter(function (s) { return s.status === "queued"; });
+    renderNow(); renderQueue();
+    $("skip").disabled = !playing;
+    if (!playing) disarm();
+  }
+  function renderNow() {
+    var box = $("now"); box.textContent = "";
+    if (!playing) { box.appendChild(el("div", "idle", queue.length ? "รอจอใหญ่เริ่มเล่นเพลงแรก" : "ยังไม่มีเพลงในคิว")); return; }
+    var top = el("div", "now-top");
+    top.appendChild(thumbEl(playing.thumb, "lg"));
+    var txt = el("div", "now-text");
+    txt.appendChild(el("div", "song-title", playing.title));
+    txt.appendChild(el("div", "song-meta", playing.channel + " " + fmt(playing.duration) + " · เพิ่มโดย " + playing.added_name));
+    top.appendChild(txt); box.appendChild(top);
+    var track = el("div", "track"); var fill = el("div", "fill"); fill.id = "fill"; track.appendChild(fill); box.appendChild(track);
+    var time = el("div", "time"); var t1 = el("span"); t1.id = "tcur"; time.appendChild(t1); time.appendChild(el("span", "state", "กำลังเล่น")); box.appendChild(time);
+    tick();
+  }
+  function tick() {
+    if (!playing) return;
+    var f = $("fill"), t = $("tcur");
+    if (f) f.style.width = (elapsed() / playing.duration * 100) + "%";
+    if (t) t.textContent = fmt(elapsed()) + " / " + fmt(playing.duration);
+  }
+  function renderQueue() {
+    var ol = $("queue"); ol.textContent = "";
+    $("q-count").textContent = queue.length + " เพลง";
+    if (!queue.length) ol.appendChild(el("li", "empty", "คิวว่าง"));
+    queue.forEach(function (s, i) {
+      var li = el("li", "item");
+      li.appendChild(el("span", "idx", String(i + 1)));
+      li.appendChild(thumbEl(s.thumb, "sm"));
+      var txt = el("div"); txt.style.minWidth = "0";
+      txt.appendChild(el("div", "song-title", s.title));
+      txt.appendChild(el("div", "song-meta", s.channel + " " + fmt(s.duration) + " · " + s.added_name));
+      li.appendChild(txt); li.appendChild(el("span"));
+      ol.appendChild(li);
+    });
+  }
+
+  /* ---------- ปุ่มข้าม: กดครั้งแรกให้ยืนยัน กดซ้ำภายใน 3 วินาทีจึงข้ามจริง ---------- */
+  var armed = false, armTimer = null;
+  function disarm() {
+    armed = false; clearTimeout(armTimer);
+    var b = $("skip"); b.textContent = "ข้ามเพลงนี้"; b.classList.remove("armed");
+  }
+  $("skip").addEventListener("click", async function () {
+    if (!playing) return;
+    if (!armed) {
+      armed = true; $("skip").textContent = "กดอีกครั้งเพื่อยืนยันข้ามเพลง"; $("skip").classList.add("armed");
+      armTimer = setTimeout(disarm, 3000);
+      return;
+    }
+    disarm();
+    $("skip").disabled = true;
+    var r = await sb.rpc("skip_song", { pin: pin, expected: playing.id });
+    if (r.error) { toast("ข้ามไม่สำเร็จ ลองใหม่อีกครั้ง"); }
+    else if (r.data !== true) { showGate("รหัสไม่ถูกต้อง"); return; }
+    else { toast("ข้ามเพลงแล้ว"); }
+    await refresh();
+  });
+
+  sb.channel("songs-feed").on("postgres_changes", { event: "*", schema: "public", table: "songs" }, function () { if (pin) refresh(); }).subscribe();
+
+  /* เริ่มต้น: ถ้าเคยเข้าไว้ในแท็บนี้แล้วใช้รหัสเดิม */
+  (async function () {
+    var p = stored();
+    if (p && (await verify(p)) === "ok") { pin = p; showPanel(); }
+    else { showGate(""); }
+  })();
+})();
+</script>
+</body>
+</html>

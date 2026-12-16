@@ -198,7 +198,7 @@ input::placeholder { color: var(--muted); opacity: .75; }
       </div>
       <ol class="queue" id="queue"></ol>
     </div>
-    <div><button class="btn ghost" id="skip" type="button" disabled>ข้ามเพลงนี้</button></div>
+    
   </aside>
 </div>
 
@@ -241,7 +241,7 @@ input::placeholder { color: var(--muted); opacity: .75; }
       events: {
         onReady: function () { ytReady = true; $("start-btn").disabled = false; },
         onStateChange: function (e) { if (e.data === YT.PlayerState.ENDED) advance(); },
-        onError: function () { advance(); }
+        onError: function () { reportBad(); }
       }
     });
   };
@@ -251,7 +251,6 @@ input::placeholder { color: var(--muted); opacity: .75; }
     $("start").hidden = true;
     sync();
   });
-  $("skip").addEventListener("click", function () { advance(); });
 
   function elapsed() {
     if (!playing || !playing.started_at) return 0;
@@ -264,6 +263,11 @@ input::placeholder { color: var(--muted); opacity: .75; }
     sync();
   }
 
+  async function reportBad() {
+    if (playing) { await sb.rpc("report_unplayable", { expected: playing.id }); }
+    sync();
+  }
+
   async function sync() {
     if (busy) { pending = true; return; }
     busy = true;
@@ -273,7 +277,6 @@ input::placeholder { color: var(--muted); opacity: .75; }
       playing = r.data.find(function (s) { return s.status === "playing"; }) || null;
       queue = r.data.filter(function (s) { return s.status === "queued"; });
       renderQueue(); renderInfo();
-      $("skip").disabled = !playing;
       if (!started || !ytReady) return;
 
       if (!playing) {
